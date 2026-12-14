@@ -1,0 +1,33 @@
+{
+  "name": "@argszero/dsh-orphan-session-hide",
+  "description": "Keep finished background runs out of the dsh web session list. A host app driving DSH over ACP for internal work uses a temporary working directory and deletes it afterwards, but the Session is persisted like any other, so the web list shows an 'Ungrouped' chat titled with the injected prompt that can never be grouped. The list already hides delegated work by provenance (ApiSessionList drops origin 'subagent'/'side', packages/api/session-controller/src/list.ts:183), and an ACP background run carries no origin at all. This plugin adds the missing rule on the Remote 'list' method: a row whose working directory is gone and sat under a temporary root is a finished background run. It is deliberately narrow — never a row holding a live Agent, never a missing directory outside a temporary root, because an unmounted external drive looks identical to an existence check. mode 'hide' drops the row, 'report' only counts it, 'off' mounts nothing.",
+  "version": "0.1.0",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib/**/*.js", "lib/types/**/*.d.ts", "cordis.patch.yml", "README.md", "LICENSE"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/argszero/dsh-orphan-session-hide.git" },
+  "homepage": "https://github.com/argszero/dsh-orphan-session-hide#readme",
+  "bugs": { "url": "https://github.com/argszero/dsh-orphan-session-hide/issues" },
+  "keywords": ["cordis", "deepseek-harness", "dsh", "plugin", "session", "acp", "session-list"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": { "@deepseek-ai/cordis": "^4.2.0" },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "engines": { "node": "^22.19 || >=24" }
+}

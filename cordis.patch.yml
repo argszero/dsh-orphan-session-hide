@@ -1,0 +1,21 @@
+# The @argszero/dsh-orphan-session-hide bundle patch.
+#
+# A host app driving DSH over ACP for internal work runs the agent in a
+# temporary working directory and deletes it afterwards. The Session is stored
+# like any other, so the web list shows an "Ungrouped" chat titled with the
+# injected prompt, and its recorded cwd no longer exists — which is also why it
+# can never be grouped.
+#
+# The Session list already hides delegated work by provenance (origin 'subagent'
+# and 'side', packages/api/session-controller/src/list.ts:183). A background run
+# over ACP carries no origin, so that rule cannot see it.
+#
+# This plugin needs no configuration: it filters the Remote `list` result and
+# drops a row whose working directory is gone and sat under a temporary root.
+# Mounted, it takes effect on the next list read.
+#
+# To count the rows it would drop without changing anything, set `mode: report`.
+
+- insert:
+    - id: orphan-session-hide
+      name: '@argszero/dsh-orphan-session-hide'
